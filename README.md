@@ -38,6 +38,20 @@ No installation required!
 2.  Navigate to the project folder.
 3.  Open `index.html` in any modern web browser.
 
+## Run with Streamlit
+
+To run this application using Streamlit:
+
+1.  **Install requirements**:
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+2.  **Run the app**:
+    ```bash
+    streamlit run streamlit_app.py
+    ```
+
 ## Credits
 
 Created by : **Fayez Mawad** using **Google Antigravity**.
