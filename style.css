@@ -1,0 +1,344 @@
+:root {
+    --primary-color: #1a73e8;
+    --secondary-color: #5f6368;
+    --bg-color: #f8f9fa;
+    --grid-border: #3c4043;
+    --cell-border: #dadce0;
+    --cell-bg: #fff;
+    --locked-color: #202124;
+    --editable-color: #1a73e8;
+    --highlight-bg: #e8f0fe;
+    --error-color: #d93025;
+    --error-bg: #fce8e6;
+    --focus-ring: rgba(26, 115, 232, 0.4);
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'Roboto', sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Center vertically */
+    min-height: 100vh;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 600px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    background: #fff;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    /* Removed max-height and overflow to remove scrollbar */
+    border-radius: 8px;
+    /* Always rounded */
+}
+
+@media (min-width: 601px) {
+    .app-container {
+        margin: 20px;
+    }
+}
+
+/* ... skipped header/controls ... */
+
+/* Sudoku Grid */
+.game-area {
+    margin-bottom: 20px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-grow: 1;
+    /* Allow taking available space */
+    align-items: center;
+}
+
+.sudoku-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 50px);
+    grid-template-rows: repeat(9, 50px);
+    border: 2px solid var(--grid-border);
+    width: auto;
+    background-color: var(--grid-border);
+    /* Gap color */
+    gap: 1px;
+}
+
+.cell {
+    background-color: var(--cell-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    /* Remove default input styles */
+    border: none;
+    outline: none;
+    text-align: center;
+    padding: 0;
+    width: 50px;
+    height: 50px;
+}
+
+/* Thicker borders for 3x3 boxes */
+.cell:nth-child(3n) {
+    border-right: 2px solid var(--grid-border);
+}
+
+.cell:nth-child(9n) {
+    border-right: none;
+    /* Handled by grid container */
+}
+
+/* This approach with gap is easier, let's adjust */
+/* Alternate approach: Use borders on cells and make grid gap 0 for internal lines */
+.sudoku-grid {
+    gap: 0;
+    background-color: transparent;
+    border: 2px solid var(--grid-border);
+}
+
+.cell {
+    border-right: 1px solid var(--cell-border);
+    border-bottom: 1px solid var(--cell-border);
+}
+
+/* Right border for 3rd and 6th column */
+.cell:nth-child(3n) {
+    border-right: 2px solid var(--grid-border);
+}
+
+/* Remove right border for last column */
+.cell:nth-child(9n) {
+    border-right: none;
+}
+
+/* Bottom border for 3rd and 6th row */
+/* Need to select by index range or use JS to add classes. JS is cleaner for row logic in grid layout. */
+/* Using nth-child for rows is tricky in a flat grid. */
+/* Better: rely on JS to add .b-right and .b-bottom classes */
+.cell.b-right {
+    border-right: 2px solid var(--grid-border);
+}
+
+.cell.b-bottom {
+    border-bottom: 2px solid var(--grid-border);
+}
+
+.cell.locked {
+    color: var(--locked-color);
+    font-weight: 700;
+    background-color: #f1f3f4;
+}
+
+.cell.editable {
+    color: var(--editable-color);
+}
+
+.cell.selected {
+    background-color: var(--highlight-bg) !important;
+}
+
+.cell.error {
+    background-color: var(--error-bg);
+    color: var(--error-color);
+}
+
+.cell:focus {
+    background-color: var(--highlight-bg);
+}
+
+/* Status Bar */
+.status-bar {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    /* Space between Points and Mistakes */
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid var(--cell-border);
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: row;
+    /* Row based on user request */
+    gap: 5px;
+    align-items: baseline;
+}
+
+/* Header (moved from previous status-bheader typo block) */
+header {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+h1 {
+    margin: 0;
+    font-weight: 500;
+    color: var(--locked-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#game-counter {
+    font-size: 0.6em;
+    color: var(--primary-color);
+    background: var(--highlight-bg);
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+/* Controls Area */
+.controls-area {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+select {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 2px solid var(--cell-border);
+    font-size: 16px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    color: var(--secondary-color);
+    outline: none;
+}
+
+select:hover,
+select:focus {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.btn {
+    border: none;
+    border-radius: 25px;
+    /* Pill shape */
+    padding: 12px 24px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    letter-spacing: 0.5px;
+}
+
+.btn.primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #1557b0 100%);
+    color: white;
+}
+
+.btn.primary:hover {
+    background: linear-gradient(135deg, #1557b0 0%, #0d47a1 100%);
+    box-shadow: 0 4px 10px rgba(26, 115, 232, 0.3);
+    transform: translateY(-2px);
+}
+
+.btn.primary:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(26, 115, 232, 0.3);
+}
+
+.btn.secondary {
+    background-color: white;
+    border: 2px solid var(--cell-border);
+    color: var(--secondary-color);
+}
+
+.btn.secondary:hover {
+    background-color: #fff;
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.btn.secondary:active {
+    transform: translateY(0);
+}
+
+.label {
+    font-size: 14px;
+    /* Slightly bigger label */
+    color: var(--secondary-color);
+    text-transform: uppercase;
+}
+
+.value {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--primary-color);
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+    padding-top: 20px;
+    font-size: 12px;
+    color: var(--secondary-color);
+    text-align: center;
+    width: 100%;
+}
+
+/* Overlay */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.overlay-content {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    text-align: center;
+    border: 1px solid var(--cell-border);
+}
+
+/* Responsive adjustments */
+@media (max-width: 500px) {
+    .sudoku-grid {
+        /* On very small screens, scale or scroll? prompt says "Responsive web app" but user forced 50px */
+        /* Let's keep the user's forced size as primary */
+    }
+
+    .cell {
+        /* font-size: 16px; */
+    }
+}
